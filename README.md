@@ -8,12 +8,12 @@ Local-first, mobile-first PWA for glanceable board game strategy at the physical
 
 ## Features
 
-- **Study Mode** — full prose strategies, rounded cards, ambient shadows
-- **Stealth Mode** — dark amber on obsidian, bullet-only, single-screen, screen wake lock
-- **Fuzzy search** — find any game in under 2 seconds
+- **Study Mode** — full strategy text, with light and dark colors that follow your device
+- **Stealth Mode** — amber on black, key strategies first, expandable short tips
+- **Search** — filter games by name or description and live advice by condition
 - **Phase stepper** — tap to filter strategies by game phase
 - **Context filters** — binary Yes/No toggles that show phase-relevant strategies only
-- **Exclusive accordion** — one condition open at a time, 150ms animation
+- **Exclusive accordion** — one condition open at a time, with arrow keys to move between conditions
 - **Offline-first** — SQLite Wasm + OPFS, service worker precache, no network needed at the table
 
 ---
@@ -22,18 +22,21 @@ Local-first, mobile-first PWA for glanceable board game strategy at the physical
 
 | Layer | Choice |
 | :--- | :--- |
-| UI | SolidJS 1.9 + TypeScript 6 |
+| UI | SolidJS 2 + UI SDK + TypeScript 7 |
 | Styling | Tailwind CSS 4 |
-| Routing | `@solidjs/router` (hash-based) |
+| Routing | `@solidjs/router` 2 |
 | Storage | `@sqlite.org/sqlite-wasm` (Web Worker + OPFS) |
 | Validation | Zod 4 |
 | Build | Vite 8 + `vite-plugin-pwa` (Workbox) |
-| Testing | Vitest 4 + `@solidjs/testing-library` |
+| Testing | Vitest 5, Solid Testing Library, Playwright and axe-core |
 | Deploy | Cloudflare Pages via GitHub Actions |
 
 ---
 
 ## Quick Start
+
+Use Node 26 and the pnpm version pinned in `package.json`. The build runs TypeScript 7
+through the `typescript7` alias. ESLint still needs the TypeScript 6 JavaScript API.
 
 ```bash
 pnpm install
@@ -43,6 +46,10 @@ pnpm test:e2e     # Playwright against the production build
 pnpm smoke        # production smoke: headers, service worker, offline
 pnpm build        # production build
 ```
+
+To run smoke and browser tests on a remote Podman host with SSH access, build first and run
+`WEB_HARNESS_REMOTE=user@host pnpm test:e2e:container --prebuilt dist --with-smoke`.
+The host receives the working tree and build. Reports come back to this checkout.
 
 ---
 
@@ -87,7 +94,7 @@ Full schema spec: `tabletop-strategy-companion-spec.md`.
 data/seeds/*.json
   → (build) import.meta.glob bundles into JS
   → (boot) seed.ts: version hash → UPSERT if changed → SQLite OPFS
-  → (runtime) createResource → db.getStrategies() → prepareStrategies()
+  → (runtime) async createMemo → db.getStrategies() → prepareStrategies()
   → SolidJS signals drive re-render on phase/filter change
 ```
 

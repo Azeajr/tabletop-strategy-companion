@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, it, expect } from 'vitest'
 import InlineYesNoFilter, { type FilterControl } from './InlineYesNoFilter'
 
@@ -39,6 +39,7 @@ describe('InlineYesNoFilter', () => {
       <InlineYesNoFilter filters={[makeFilter({ value: val, onChange: setVal })]} />
     ))
     fireEvent.click(screen.getByText('Yes'))
+    flush()
     expect(val()).toBe('yes')
   })
 
@@ -48,6 +49,7 @@ describe('InlineYesNoFilter', () => {
       <InlineYesNoFilter filters={[makeFilter({ value: val, onChange: setVal })]} />
     ))
     fireEvent.click(screen.getByText('Yes'))
+    flush()
     expect(val()).toBe(null)
   })
 

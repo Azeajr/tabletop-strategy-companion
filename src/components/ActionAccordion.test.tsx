@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, it, expect, afterEach } from 'vitest'
 import ActionAccordion from './ActionAccordion'
 import { useAppMode, toggleAppMode } from '../store/appState'
@@ -68,6 +68,7 @@ describe('ActionAccordion', () => {
     const btn = screen.getByRole('button', { name: /clickable condition text/i })
     expect(btn).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(btn)
+    flush()
     expect(btn).toHaveAttribute('aria-expanded', 'true')
   })
 
@@ -76,7 +77,9 @@ describe('ActionAccordion', () => {
     render(() => <ActionAccordion strategies={strategies} />)
     const btn = screen.getByRole('button', { name: /toggle condition here/i })
     fireEvent.click(btn)
+    flush()
     fireEvent.click(btn)
+    flush()
     expect(btn).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -86,11 +89,13 @@ describe('ActionAccordion', () => {
     ])
     render(() => <ActionAccordion strategies={strategies()} />)
     fireEvent.click(screen.getByRole('button', { name: /shared condition text/i }))
+    flush()
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
     // Same category + condition, different phase — must render collapsed
     setStrategies([
       makeStrategy({ phase: 'Mid-Game', category: 'Alpha', condition: 'Shared condition text' }),
     ])
+    flush()
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -138,8 +143,10 @@ describe('ActionAccordion', () => {
     render(() => <ActionAccordion strategies={strategies} />)
     const [btn1, btn2] = screen.getAllByRole('button')
     fireEvent.click(btn1)
+    flush()
     expect(btn1).toHaveAttribute('aria-expanded', 'true')
     fireEvent.click(btn2)
+    flush()
     expect(btn1).toHaveAttribute('aria-expanded', 'false')
     expect(btn2).toHaveAttribute('aria-expanded', 'true')
   })

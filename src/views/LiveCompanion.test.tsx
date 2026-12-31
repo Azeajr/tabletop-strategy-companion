@@ -1,6 +1,7 @@
+import { flush } from 'solid-js'
 import { render, screen, fireEvent } from '@solidjs/testing-library'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router'
+import { createRouter, memoryHistory } from '@solidjs/router'
 import LiveCompanion from './LiveCompanion'
 import type { Game, Strategy } from '../types/domain'
 
@@ -44,13 +45,11 @@ function makeStrategy(overrides: Partial<Strategy> = {}): Strategy {
 }
 
 function renderView() {
-  const history = createMemoryHistory()
-  history.set({ value: '/game/test-game/play' })
-  return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="/game/:id/play" component={LiveCompanion} />
-    </MemoryRouter>
-  ))
+  const Router = createRouter({
+    history: memoryHistory('/game/test-game/play'),
+    routes: [{ path: '/game/:id/play', component: LiveCompanion }],
+  })
+  return render(() => <Router />)
 }
 
 beforeEach(() => {
@@ -79,6 +78,7 @@ describe('LiveCompanion', () => {
     expect(screen.getByText('Trailing condition here')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
+    flush()
 
     expect(screen.getByText('Universal condition here')).toBeInTheDocument()
     expect(screen.getByText('Leading condition here')).toBeInTheDocument()

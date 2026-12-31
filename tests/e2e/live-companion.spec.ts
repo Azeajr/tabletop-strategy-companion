@@ -79,7 +79,7 @@ test.describe('Live Companion', () => {
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     // study mode renders a <p> with strategy_detailed inside the accordion panel.
-    const parent = toggle.locator('..')
+    const parent = toggle.locator('../..')
     await expect(parent.locator('p.leading-relaxed')).toBeVisible()
   })
 
@@ -93,7 +93,7 @@ test.describe('Live Companion', () => {
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     // Stealth renders <ul><li> bullets, each starting with the "›" character.
-    const parent = toggle.locator('..')
+    const parent = toggle.locator('../..')
     await expect(parent.locator('li')).not.toHaveCount(0)
     await expect(parent.getByText('›').first()).toBeVisible()
   })

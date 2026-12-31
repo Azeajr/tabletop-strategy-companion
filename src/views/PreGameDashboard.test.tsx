@@ -1,6 +1,6 @@
 import { render, screen } from '@solidjs/testing-library'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { MemoryRouter, Route, createMemoryHistory } from '@solidjs/router'
+import { createRouter, memoryHistory } from '@solidjs/router'
 import PreGameDashboard from './PreGameDashboard'
 import type { Game, Strategy } from '../types/domain'
 
@@ -44,13 +44,11 @@ function makeStrategy(overrides: Partial<Strategy> = {}): Strategy {
 }
 
 function renderView() {
-  const history = createMemoryHistory()
-  history.set({ value: '/game/test-game' })
-  return render(() => (
-    <MemoryRouter history={history}>
-      <Route path="/game/:id" component={PreGameDashboard} />
-    </MemoryRouter>
-  ))
+  const Router = createRouter({
+    history: memoryHistory('/game/test-game'),
+    routes: [{ path: '/game/:id', component: PreGameDashboard }],
+  })
+  return render(() => <Router />)
 }
 
 beforeEach(() => {
