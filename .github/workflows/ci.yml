@@ -34,7 +34,7 @@ jobs:
       deploy: ${{ steps.scope.outputs.deploy }}
     steps:
       - id: scope
-        uses: Azeajr/web-harness/.github/actions/scope@v0.2.7
+        uses: Azeajr/web-harness/.github/actions/scope@v0.3.0
         with:
           # Only prose that no test reads belongs here.
           skip: '^(README\.md|ROADMAP\.md|CLAUDE\.md|ENGINEERING_PASSES\.md|retro/[^/]+\.md|\.claude/.+\.md|\.agents/.+\.md)$'
@@ -52,9 +52,9 @@ jobs:
       # A frozen-lockfile install: a lockfile out of step with package.json
       # fails here rather than resolving to something else. pnpm comes from
       # package.json's packageManager pin.
-      - uses: Azeajr/web-harness/.github/actions/setup@v0.2.7
+      - uses: Azeajr/web-harness/.github/actions/setup@v0.3.0
         with:
-          node-version: 25
+          node-version: 26
       # Supply-chain gate before anything runs installed code.
       - run: pnpm audit signatures
       # lint + coverage (its thresholds are enforced here and nowhere else) + tsc + build
@@ -86,9 +86,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: Azeajr/web-harness/.github/actions/setup@v0.2.7
+      - uses: Azeajr/web-harness/.github/actions/setup@v0.3.0
         with:
-          node-version: 25
+          node-version: 26
           browsers: chromium
       - uses: actions/download-artifact@v8
         with:
@@ -118,9 +118,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: Azeajr/web-harness/.github/actions/setup@v0.2.7
+      - uses: Azeajr/web-harness/.github/actions/setup@v0.3.0
         with:
-          node-version: 25
+          node-version: 26
           browsers: chromium
       - uses: actions/download-artifact@v8
         with:
@@ -145,7 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: Azeajr/web-harness/.github/actions/verdict@v0.2.7
+      - uses: Azeajr/web-harness/.github/actions/verdict@v0.3.0
         with:
           needs: ${{ toJSON(needs) }}
           code: ${{ needs.scope.outputs.code }}
@@ -161,9 +161,9 @@ jobs:
       cancel-in-progress: false
     steps:
       # Installs the lockfile-pinned, signature-audited wrangler; nothing is rebuilt.
-      - uses: Azeajr/web-harness/.github/actions/setup@v0.2.7
+      - uses: Azeajr/web-harness/.github/actions/setup@v0.3.0
         with:
-          node-version: 25
+          node-version: 26
       - uses: actions/download-artifact@v8
         with:
           name: dist-${{ github.sha }}

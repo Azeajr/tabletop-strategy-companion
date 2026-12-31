@@ -1,65 +1,177 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 
-@theme {
-  /* Study Mode (📖) */
-  --color-study-bg:       #F8F7F4;
-  --color-study-surface:  #FFFFFF;
-  --color-study-text:     #1A1A1A;
-  --color-study-muted:    #6B7280;
-  --color-study-accent:   #2563EB;
-
-  /* Stealth Mode (🥷) */
-  --color-stealth-bg:     #0D0B08;
-  --color-stealth-surface: #1A1714;
-  --color-stealth-text:   #B8860B;
-  --color-stealth-muted:  #5C4A1E;
-  --color-stealth-accent: #D4A017;
-
-  /* Shared */
-  --radius-card:    12px;
-  --font-sans:      system-ui, 'Segoe UI', Roboto, sans-serif;
+:root {
+  color-scheme: light dark;
+  --bg: #f6f4ec;
+  --surface: #fffef9;
+  --text: #182e29;
+  --muted: #50635d;
+  --accent: #145b49;
+  --on-accent: white;
+  --line: #dadfd5;
+  --edge: #788981;
+  --display: Georgia, 'Times New Roman', serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  scroll-padding-top: 5rem;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Active-mode token aliases — components use --bg, --surface, --text, --muted, --accent */
-body[data-mode="study"] {
-  background-color: var(--color-study-bg);
-  color: var(--color-study-text);
-  --bg:          var(--color-study-bg);
-  --surface:     var(--color-study-surface);
-  --text:        var(--color-study-text);
-  --muted:       var(--color-study-muted);
-  --accent:      var(--color-study-accent);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101d1b;
+    --surface: #192a26;
+    --text: #eff7f0;
+    --muted: #b2c9c0;
+    --accent: #93e0be;
+    --on-accent: #10251c;
+    --line: #314740;
+    --edge: #819b92;
+  }
 }
 
 body[data-mode="stealth"] {
-  background-color: var(--color-stealth-bg);
-  color: var(--color-stealth-text);
-  --bg:          var(--color-stealth-bg);
-  --surface:     var(--color-stealth-surface);
-  --text:        var(--color-stealth-text);
-  --muted:       var(--color-stealth-muted);
-  --accent:      var(--color-stealth-accent);
-  --shadow-card: none;
+  color-scheme: dark;
+  --bg: #100f0d;
+  --surface: #1d1a16;
+  --text: #edcc8e;
+  --muted: #c1ab84;
+  --accent: #ebba64;
+  --on-accent: #1d160b;
+  --line: #3d3529;
+  --edge: #938061;
 }
 
-#root {
+body { background: var(--bg); color: var(--text); overflow-wrap: anywhere; }
+button { cursor: pointer; min-height: 44px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.page {
+  width: min(100%, 49rem);
+  margin-inline: auto;
   min-height: 100svh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.library, .page:has(.overview) { width: min(100%, 72rem); }
+.top-bar, .library-tools, .intro, .game-card, .brand, .choices, [data-condition-toggle] {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: .875rem;
+}
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  justify-content: space-between;
+  padding: .625rem 1rem;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand { font: bold 1.35rem var(--display); gap: .5rem; letter-spacing: -.035em; }
+.back { font-weight: 650; color: var(--accent); }
+.choices {
+  border-radius: 2rem;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  gap: 0;
+}
+.choices button {
+  font-size: .875rem;
+  font-weight: 600;
+  padding: .35rem .875rem;
+  border-radius: inherit;
+  min-width: 44px;
+}
+.choices [aria-pressed=true] { color: var(--on-accent); background: var(--accent); }
+h1 { font: bold clamp(2rem, 5vw, 2.75rem)/1.1 var(--display); letter-spacing: -.04em; }
+.library-tools, .intro { justify-content: space-between; flex-wrap: wrap; padding: 1.5rem 1rem 1rem; }
+.search-field { position: relative; color: var(--muted); }
+.library-tools { padding-inline: 0; background: var(--bg); }
+.library-tools .search-field { flex: 1 1 17rem; max-width: 26rem; }
+.search-field svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.search-field input {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: .8rem;
+  width: 100%;
+  min-height: 46px;
+  padding: .625rem 1rem .625rem 2.65rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+.search-field input::placeholder { color: var(--muted); }
+.count { font-size: .8rem; color: var(--muted); font-weight: 600; margin-bottom: .625rem; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; }
+.game-card, .keys, .guide, .condition {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.game-card {
+  padding: 1rem;
+  box-shadow: 0 2px 3px #132a2010;
+}
+.game-card h2 { font: bold 1.25rem/1.15 var(--display); letter-spacing: -.02em; }
+.game-mark { flex: none; padding: .625rem; border-radius: .8rem; background: #d4e9de; color: #175444; }
+[data-tone=sea] { background: #dbeaf5; color: #27587e; }
+[data-tone=clay] { background: #f9dfd2; color: #9f4029; }
+[data-tone=wheat] { background: #faebbd; color: #825512; }
+[data-tone=plum] { background: #ece2f4; color: #704489; }
+[data-mode=stealth] .game-mark { background: var(--bg); color: var(--accent); }
+.intro > div { flex: 1 1 12rem; }
+.intro button { flex: 1 0 auto; max-width: 100%; }
+.keys, .guide { margin: 1rem; }
+.keys { padding: 1.25rem; }
+.keys li + li, .guide .space-y-4 > div + div { border-top: 1px solid var(--line); padding-top: .75rem; }
+.keys strong { margin-bottom: .2rem; color: var(--accent); }
+.phases { display: flex; padding: .25rem; gap: .25rem; }
+.phases button { flex: 1; min-width: 0; padding: .25rem; font-size: .875rem; font-weight: 600; line-height: 1.2; color: var(--muted); border-bottom: 2px solid transparent; }
+.phases [aria-current] { color: var(--accent); border-color: currentColor; }
+.modes button { border-radius: 2rem; border: 1px solid var(--edge); }
+.modes [aria-current] { background: var(--accent); color: var(--on-accent); }
+.live-title { font-size: 1.5rem; padding: .6rem 1rem .2rem; }
+.live section { padding-inline: 1rem; }
+.live h2 { padding-left: 0; color: var(--accent); }
+.condition { margin-top: .4rem; border-radius: .75rem; }
+[data-condition-toggle] {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+  font-size: .9375rem;
+  font-weight: 600;
+  padding: .7rem 1rem;
+  border-radius: .75rem;
+}
+[data-condition-toggle] svg { flex: none; color: var(--accent); }
+[data-condition-toggle][aria-expanded=true] svg { transform: rotate(180deg); }
+[data-mode=stealth] .condition { margin-top: 0; background: transparent; border: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+[data-mode=stealth] [data-condition-toggle] { padding: .45rem 0; }
+@media (min-width: 42rem) {
+  .intro button { flex: none; }
+}
+@media (min-width: 58rem) {
+  .overview { display: grid; grid-template-columns: 2fr 3fr; align-items: start; }
+  .intro, .guide:only-of-type { grid-column: 1 / -1; }
+  .keys { margin-right: 0; }
+}
+@media (hover: hover) {
+  .game-card:hover, .condition:hover { border-color: var(--accent); }
+  .game-card:hover h2 { color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+@media (min-width: 21rem) and (min-height: 36rem) {
+  .library-tools, .live .phases {
+    position: sticky;
+    top: calc(45px + 1.25rem);
+    background: var(--bg);
+    z-index: 2;
+  }
+  :root:has(.library) { scroll-padding-top: 13rem; }
+  :root:has(.live) { scroll-padding-top: 9rem; }
+}
+@media (max-width: 20.99rem), (max-height: 35.99rem) {
+  .top-bar { position: static; }
+  :root { scroll-padding-top: 1rem; }
 }

@@ -1,38 +1,32 @@
-import { createEffect, createResource, createSignal, For, Show, Suspense } from 'solid-js'
+import PhaseStepper from '../components/PhaseStepper'
+import GameMark from '../components/GameMark'
+import { Button } from '@ui-sdk/solid/button'
+import { createMemo, createSignal, For, Show, Loading } from 'solid-js'
 import { useNavigate, useParams } from '@solidjs/router'
 import { db } from '../db'
 import { seedsReady } from '../db/seed'
 import { prepareStrategies } from '../lib/strategy'
 import { useAppMode } from '../store/appState'
 import StickyTopBar from '../components/StickyTopBar'
-import ModeToggle from '../components/ModeToggle'
 import TagBadges from '../components/TagBadges'
 
 export default function PreGameDashboard() {
   const params = useParams()
   const navigate = useNavigate()
   const mode = useAppMode()
-  const [activeTab, setActiveTab] = createSignal<string>('')
+  const [selectedPhase, setActiveTab] = createSignal<string>('')
 
-  const [game] = createResource(
-    () => params.id,
-    async (id) => {
-      await seedsReady
-      return db.getGame(id)
-    },
-  )
+  const activeTab = () => selectedPhase() || game()?.phases[0] || ''
+  const game = createMemo(async () => {
+    const id = params.id!
+    await seedsReady
+    return db.getGame(id)
+  })
 
-  const [strategies] = createResource(
-    () => params.id,
-    async (id) => {
-      await seedsReady
-      return db.getStrategies(id)
-    },
-  )
-
-  createEffect(() => {
-    const g = game()
-    if (g && !activeTab()) setActiveTab(g.phases[0] ?? '')
+  const strategies = createMemo(async () => {
+    const id = params.id!
+    await seedsReady
+    return db.getStrategies(id)
   })
 
   const tldr = () =>
@@ -46,21 +40,20 @@ export default function PreGameDashboard() {
   }
 
   return (
-    <div class="flex flex-col min-h-svh pt-[56px]">
+    <div class="page">
       <StickyTopBar
         left={
-          <button
+          <Button
             onClick={() => navigate('/')}
-            class="flex items-center justify-center w-[44px] h-[44px] text-[var(--text)] text-xl"
+            class="back"
             aria-label="Back to game library"
           >
-            ←
-          </button>
+            ← Library
+          </Button>
         }
-        right={<ModeToggle />}
       />
 
-      <Suspense
+      <Loading
         fallback={
           <p class="text-[var(--muted)] text-sm py-12 text-center">Loading…</p>
         }
@@ -68,53 +61,47 @@ export default function PreGameDashboard() {
         <Show
           when={game()}
           fallback={
-            <Show when={!game.loading}>
-              <div class="px-4 py-16 text-center flex flex-col items-center gap-4">
-                <p class="text-[var(--text)] font-semibold">Game not found</p>
-                <button
-                  onClick={() => navigate('/')}
-                  class="text-[var(--accent)] text-sm"
-                >
-                  ← Back to library
-                </button>
-              </div>
-            </Show>
+            <div class="px-4 py-16 text-center flex flex-col items-center gap-4">
+              <p class="text-[var(--text)] font-semibold">Game not found</p>
+              <Button
+                onClick={() => navigate('/')}
+                class="text-[var(--accent)] text-sm"
+              >
+                ← Back to library
+              </Button>
+            </div>
           }
         >
           {(g) => (
-            <>
-              {/* Game header + Start Game FAB */}
-              <div class="px-4 pt-6 pb-4 flex items-start justify-between gap-4">
+            <main class="overview">
+              <div class="intro">
+                <GameMark id={g().game_id} />
                 <div>
-                  <h1 class="text-xl font-bold text-[var(--text)] leading-tight">
-                    {g().game_name}
-                  </h1>
+                  <h1>{g().game_name}</h1>
                   <p class="text-sm text-[var(--muted)] mt-1">
                     {g().game_description}
                   </p>
                 </div>
-                <button
+                <Button
                   onClick={() => navigate(`/game/${params.id}/play`)}
-                  class="shrink-0 h-[44px] px-5 rounded-full bg-[var(--accent)] text-white font-semibold text-sm whitespace-nowrap"
+                  class="shrink-0 h-[44px] px-5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] font-semibold text-sm whitespace-nowrap"
                 >
                   Start Game →
-                </button>
+                </Button>
               </div>
 
               {/* TLDR list */}
               <Show when={tldr().length > 0}>
-                <section class="px-4 pb-5">
+                <section class="keys">
                   <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--muted)] mb-3">
                     Key Strategies
                   </h2>
                   <ul class="space-y-2 list-none m-0 p-0">
                     <For each={tldr()}>
                       {(s) => (
-                        <li class="flex gap-2 text-sm text-[var(--text)]">
-                          <span class="text-[var(--accent)] shrink-0 mt-0.5">•</span>
+                        <li class="text-sm">
                           <span>
-                            <span class="font-medium">{s.condition}</span>
-                            {' — '}
+                            <strong class="block">{s.condition}</strong>
                             <Show
                               when={mode() === 'study'}
                               fallback={
@@ -134,25 +121,14 @@ export default function PreGameDashboard() {
               </Show>
 
               {/* Deep Dive phase tabs */}
-              <section class="flex-1 border-t border-[var(--muted)]/20">
-                <div class="flex">
-                  <For each={g().phases}>
-                    {(phase) => (
-                      <button
-                        onClick={() => setActiveTab(phase)}
-                        class={`flex-1 min-h-[44px] text-xs font-medium border-b-2 transition-colors leading-tight px-1 ${
-                          activeTab() === phase
-                            ? 'text-[var(--accent)] border-[var(--accent)]'
-                            : 'text-[var(--muted)] border-transparent'
-                        }`}
-                        aria-current={activeTab() === phase ? 'page' : undefined}
-                      >
-                        {phase}
-                      </button>
-                    )}
-                  </For>
-                </div>
-
+              <section class="guide">
+                <PhaseStepper
+                  phases={g().phases}
+                  currentPhase={activeTab()}
+                  onPhaseChange={setActiveTab}
+                  navStyle={g().nav_style}
+                  overview
+                />
                 <div class="px-4 py-3 space-y-4">
                   <Show
                     when={forTab().length > 0}
@@ -197,10 +173,10 @@ export default function PreGameDashboard() {
                   </Show>
                 </div>
               </section>
-            </>
+            </main>
           )}
         </Show>
-      </Suspense>
+      </Loading>
     </div>
   )
 }

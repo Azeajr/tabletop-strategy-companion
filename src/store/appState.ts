@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 
 export type AppMode = 'study' | 'stealth'
 
@@ -24,5 +24,6 @@ export function toggleAppMode() {
   const next: AppMode = appMode() === 'study' ? 'stealth' : 'study'
   localStorage.setItem('appMode', next)
   setAppMode(next)
+  flush()
   syncBodyMode(next)
 }

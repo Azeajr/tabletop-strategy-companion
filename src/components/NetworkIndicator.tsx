@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount, Show } from 'solid-js'
+import { createSignal, onCleanup, onSettled, Show } from 'solid-js'
 
 export default function NetworkIndicator() {
   const [offline, setOffline] = createSignal(!navigator.onLine)
@@ -6,7 +6,7 @@ export default function NetworkIndicator() {
   const handleOnline = () => setOffline(false)
   const handleOffline = () => setOffline(true)
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
   })
@@ -18,7 +18,7 @@ export default function NetworkIndicator() {
 
   return (
     <Show when={offline()}>
-      <div class="flex items-center gap-1.5 text-xs py-2 opacity-60" style={{ color: '#5C4A1E' }}>
+      <div class="flex items-center gap-1.5 text-xs py-2 text-[var(--muted)]" role="status">
         {/* Cloud with slash — offline indicator */}
         <svg
           width="14"

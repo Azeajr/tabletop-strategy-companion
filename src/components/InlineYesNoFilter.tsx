@@ -1,3 +1,4 @@
+import { Toggle, ToggleGroup } from '@ui-sdk/solid/toggle'
 import { For } from 'solid-js'
 
 // `value` is an accessor (not a snapshot) so the parent's filters array stays
@@ -17,33 +18,12 @@ function FilterRow(props: FilterControl) {
   return (
     <div class="flex items-center justify-between gap-4 min-h-[44px]">
       <span class="text-sm text-[var(--text)] flex-1 leading-snug">{props.label}</span>
-      <div
-        class="flex rounded overflow-hidden border border-[var(--muted)]/30 shrink-0"
-        role="group"
-      >
-        <button
-          onClick={() => props.onChange(props.value() === 'yes' ? null : 'yes')}
-          class={`px-4 h-[44px] min-w-[44px] text-sm transition-colors ${
-            props.value() === 'yes'
-              ? 'bg-[var(--accent)] text-white font-semibold'
-              : 'text-[var(--muted)]'
-          }`}
-          aria-pressed={props.value() === 'yes'}
-        >
-          Yes
-        </button>
-        <button
-          onClick={() => props.onChange(props.value() === 'no' ? null : 'no')}
-          class={`px-4 h-[44px] min-w-[44px] text-sm transition-colors ${
-            props.value() === 'no'
-              ? 'bg-[var(--accent)] text-white font-semibold'
-              : 'text-[var(--muted)]'
-          }`}
-          aria-pressed={props.value() === 'no'}
-        >
-          No
-        </button>
-      </div>
+      <ToggleGroup class="choices" aria-label={props.label}
+        value={props.value() ? [props.value()!] : []}
+        onValueChange={([answer]) => props.onChange(answer === 'yes' || answer === 'no' ? answer : null)}>
+        <Toggle value="yes">Yes</Toggle>
+        <Toggle value="no">No</Toggle>
+      </ToggleGroup>
     </div>
   )
 }

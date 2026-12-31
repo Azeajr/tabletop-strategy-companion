@@ -16,7 +16,7 @@ export default function TagBadges(props: Props) {
       <span class="ml-1.5 inline-flex flex-wrap gap-1 align-middle">
         <For each={visible()}>
           {(tag) => (
-            <span class="inline-block rounded-full bg-[var(--muted)]/15 px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-[var(--muted)]">
+            <span class="inline-block rounded-full bg-[var(--muted)]/15 px-2 py-0.5 text-[.6875rem] font-semibold uppercase leading-none tracking-wide text-[var(--muted)]">
               {tag}
             </span>
           )}

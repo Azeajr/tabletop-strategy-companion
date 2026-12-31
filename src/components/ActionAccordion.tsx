@@ -1,4 +1,6 @@
-import { createMemo, createSignal, For, Show } from 'solid-js'
+import { Accordion } from '@ui-sdk/solid/accordion'
+import { Button } from '@ui-sdk/solid/button'
+import { createMemo, For, Show } from 'solid-js'
 import { useAppMode } from '../store/appState'
 import { prepareStrategies } from '../lib/strategy'
 import ConditionToggle from './ConditionToggle'
@@ -6,17 +8,12 @@ import type { Strategy } from '../types/domain'
 
 interface Props {
   strategies: Strategy[]
-  // Stealth-only. When false (default), a phase that has TLDR strategies
-  // collapses to just those so the glance fits one screen (LiveCompanion is
-  // overflow-hidden when collapsed); the show-all toggle reveals the rest with
-  // scroll. A phase with no TLDRs falls back to showing all (it's within the
-  // stealth row budget — see schema.test). No effect in study mode.
+  // Stealth defaults to key strategies when the phase has any.
   showAll?: boolean
   onToggleShowAll?: () => void
 }
 
 export default function ActionAccordion(props: Props) {
-  const [openId, setOpenId] = createSignal<string | null>(null)
   const mode = useAppMode()
 
   const tldrOnly = () => props.strategies.filter((s) => s.tags.includes('TLDR'))
@@ -29,11 +26,8 @@ export default function ActionAccordion(props: Props) {
 
   const groups = createMemo(() => [...prepareStrategies(visible()).entries()])
 
-  const toggle = (id: string) =>
-    setOpenId((prev) => (prev === id ? null : id))
-
   return (
-    <div>
+    <Accordion aria-label="Strategies">
       <Show
         when={groups().length > 0}
         fallback={
@@ -45,9 +39,9 @@ export default function ActionAccordion(props: Props) {
         <For each={groups()}>
           {([category, strategies]) => (
             <section class="mb-2">
-              <div class="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+              <h2 class="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
                 {category}
-              </div>
+              </h2>
               <For each={strategies}>
                 {(strategy) => {
                   // Unique per the DB index (game_id, phase, category, condition).
@@ -59,8 +53,7 @@ export default function ActionAccordion(props: Props) {
                     <ConditionToggle
                       condition={strategy.condition}
                       tags={strategy.tags}
-                      isOpen={openId() === id}
-                      onToggle={() => toggle(id)}
+                      value={id}
                     >
                       <Show
                         when={mode() === 'study'}
@@ -89,13 +82,13 @@ export default function ActionAccordion(props: Props) {
       </Show>
 
       <Show when={canToggle()}>
-        <button
+        <Button
           onClick={() => props.onToggleShowAll?.()}
           class="w-full min-h-[44px] py-2 text-xs font-semibold text-[var(--accent)]"
         >
           {props.showAll ? 'Show key only' : `Show all (${hiddenCount()} more)`}
-        </button>
+        </Button>
       </Show>
-    </div>
+    </Accordion>
   )
 }

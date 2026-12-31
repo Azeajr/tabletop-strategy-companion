@@ -1,61 +1,38 @@
-import type { JSX } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from '@ui-sdk/solid/accordion'
 import type { Tag } from '../types/domain'
 import TagBadges from './TagBadges'
 
 interface Props {
+  value: string
   condition: string
-  isOpen: boolean
-  onToggle: () => void
   children: JSX.Element
-  tags?: Tag[]
+  tags: Tag[]
+}
+
+// Keep the companion's up/down shortcuts alongside the SDK's Tab navigation.
+function moveFocus(event: KeyboardEvent) {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  const button = event.currentTarget as HTMLButtonElement
+  const group = button.closest('[data-slot="accordion"]')
+  if (!group) return
+  event.preventDefault()
+  const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-condition-toggle]'))
+  buttons[buttons.indexOf(button) + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
 }
 
 export default function ConditionToggle(props: Props) {
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    const all = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[data-condition-toggle]'),
-    )
-    const i = all.indexOf(e.currentTarget as HTMLButtonElement)
-    const next = e.key === 'ArrowDown'
-      ? Math.min(i + 1, all.length - 1)
-      : Math.max(i - 1, 0)
-    all[next]?.focus()
-  }
-
   return (
-    <div class="border-b border-[var(--muted)]/10 last:border-0">
-      <button
-        data-condition-toggle
-        onClick={props.onToggle}
-        onKeyDown={handleKeyDown}
-        class="w-full text-left min-h-[44px] py-3 px-4 text-[var(--text)] flex justify-between items-start gap-3"
-        aria-expanded={props.isOpen}
-      >
-        <span class="flex-1 text-sm leading-snug">
-          {props.condition}
-          <TagBadges tags={props.tags ?? []} />
-        </span>
-        <span
-          class={`mt-0.5 shrink-0 text-[var(--muted)] text-xs transition-transform duration-150 ${
-            props.isOpen ? 'rotate-180' : ''
-          }`}
-          aria-hidden="true"
-        >
-          ▾
-        </span>
-      </button>
-      {/* Grid trick: animate grid-template-rows 0fr → 1fr for smooth height */}
-      <div
-        class={`grid transition-[grid-template-rows] duration-150 ease-linear ${
-          props.isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-        }`}
-      >
-        <div class="overflow-hidden">
-          <div class="px-4 pb-4 text-sm text-[var(--text)]/90">{props.children}</div>
-        </div>
-      </div>
-    </div>
+    <AccordionItem value={props.value} class="condition">
+      <AccordionHeader>
+        <AccordionTrigger data-condition-toggle="" onKeyDown={moveFocus}>
+          <span>{props.condition}<TagBadges tags={props.tags} /></span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m5 8 5 5 5-5" />
+          </svg>
+        </AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel class="px-4 pb-4 text-sm">{props.children}</AccordionPanel>
+    </AccordionItem>
   )
 }

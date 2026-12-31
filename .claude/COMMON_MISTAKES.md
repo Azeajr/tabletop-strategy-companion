@@ -13,8 +13,8 @@
 
 ### 2. Expanding multiple ConditionToggles at once
 
-**Symptom**: Two conditions open simultaneously — layout shifts, stealth single-screen lock broken.
-**Fix**: `ActionAccordion` must track a single `expandedCondition` signal. Opening any toggle must close the previously open one first.
+Keep one UI SDK `Accordion` around all categories in `ActionAccordion`.
+Separate roots let a previous category stay open when another condition expands.
 
 ---
 
